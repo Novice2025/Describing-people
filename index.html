@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Missão: Descrevendo Pessoas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #1a1a1a;
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(121, 28, 28, 0.3), transparent 30%),
+                radial-gradient(circle at 80% 90%, rgba(100, 20, 20, 0.25), transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(80, 15, 15, 0.2), transparent 50%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            color: #fff;
+        }
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background-color: #2a2a2a;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            padding: 2.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        .question-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            padding: 1.5rem;
+        }
+        .question-text-pt {
+            color: #ffeb3b; /* Amarelo para português */
+        }
+        .question-text-en {
+            color: #92d4ee; /* Azul claro para inglês */
+        }
+        input[type="text"] {
+            background-color: #444;
+            border: 1px solid #666;
+            color: #fff;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            width: 100%;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #818cf8;
+        }
+        .button {
+            font-weight: bold;
+            padding: 0.75rem 2rem;
+            border-radius: 9999px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s, background-color 0.2s;
+            cursor: pointer;
+        }
+        .button:hover {
+            transform: scale(1.05);
+        }
+        .button:active {
+            transform: scale(0.95);
+        }
+        .button.correct {
+            background-color: #10b981; /* Verde */
+            cursor: not-allowed;
+        }
+        .button.correct:hover {
+            transform: none;
+        }
+        .button.incorrect {
+            background-color: #ef4444; /* Vermelho */
+        }
+        .explanation-text {
+            color: #a0a0a0;
+            margin-top: 1rem;
+            transition: opacity 0.5s;
+            opacity: 0;
+            max-width: 80%;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-center mb-6 text-white">Missão: Descrevendo Pessoas</h1>
+        <p class="text-lg mb-8" id="question-counter"></p>
+
+        <div id="quiz-content">
+            <!-- O conteúdo da pergunta será renderizado aqui pelo JavaScript -->
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { questionPt: "Como se diz 'Ele (ela) é muito simpático(a). / ... é muito legal.'?", questionEn: "How do you say 'He (she) is very nice. / ... is very cool.'?", answer: "He (she) is very nice. / ... is very cool.", explanation: "As traduções mais comuns para 'simpático(a)' e 'legal' são 'nice' e 'cool'." },
+            { questionPt: "Como se diz 'Ela é uma bonitinha.'?", questionEn: "How do you say 'She is a cutie.'?", answer: "She is a cutie.", explanation: "'Bonitinha' é uma forma carinhosa de dizer que alguém é bonito(a) ou fofo(a), traduzido como 'cutie'." },
+            { questionPt: "Como se diz 'Ele está de mau humor hoje.'?", questionEn: "How do you say 'He is in a bad mood today.'?", answer: "He is in a bad mood today.", explanation: "A expressão 'estar de mau humor' é traduzida como 'to be in a bad mood'." },
+            { questionPt: "Como se diz 'Ele está fazendo 30 anos.'?", questionEn: "How do you say 'He is turning 30.'?", answer: "He is turning 30.", explanation: "Em inglês, 'fazer anos' é traduzido com o verbo 'to turn'." },
+            { questionPt: "Como se diz 'Meu falecido pai faleceu no mês de outubro'?", questionEn: "How do you say 'My late father passed away in October.'?", answer: "My late father passed away in October.", explanation: "O adjetivo 'falecido' é traduzido como 'late', e 'falecer' como 'to pass away'." },
+            { questionPt: "Como se diz 'O falecido era meu bisavó'?", questionEn: "How do you say 'The deceased was my great-grandfather.'?", answer: "The deceased was my great-grandfather.", explanation: "'Falecido' pode ser traduzido como 'deceased' ou 'the deceased' quando usado como substantivo. 'Bisavó' é 'great-grandfather'." },
+            { questionPt: "Como se diz 'Ele e mal-humorado'?", questionEn: "How do you say 'He is moody.'?", answer: "He is moody.", explanation: "'Mal-humorado' como traço de personalidade é frequentemente traduzido como 'moody'." },
+            { questionPt: "Como se diz 'Ele e nervoso'?", questionEn: "How do you say 'He is nervous.'?", answer: "He is nervous.", explanation: "A tradução direta de 'nervoso' é 'nervous'." },
+            { questionPt: "Como se diz 'Ele e calmo e responsável'?", questionEn: "How do you say 'He is calm and responsible.'?", answer: "He is calm and responsible.", explanation: "As traduções diretas para 'calmo' e 'responsável' são 'calm' e 'responsible'." },
+            { questionPt: "Como se diz 'Ele e um chefe que gosta de cobrar'?", questionEn: "How do you say 'He is a boss who likes to hold people accountable.'?", answer: "He is a boss who likes to hold people accountable.", explanation: "A expressão 'gostar de cobrar' significa 'gostar de responsabilizar as pessoas', traduzida como 'to hold people accountable'." },
+            { questionPt: "Como se diz 'O meu chefe cobra muito no seu team'?", questionEn: "How do you say 'My boss is very demanding with his team.'?", answer: "My boss is very demanding with his team.", explanation: "'Cobrar muito' no sentido de exigir resultados é traduzido como 'to be demanding'." },
+            { questionPt: "Como se diz 'Ele sofre do coração.'?", questionEn: "How do you say 'He has a heart condition.'?", answer: "He has a heart condition.", explanation: "A expressão 'sofrer do coração' é traduzida como 'to have a heart condition'." },
+            { questionPt: "Como se diz 'A empresa sofre um grande prejuizo.'?", questionEn: "How do you say 'The company suffers a great loss.'?", answer: "The company suffers a great loss.", explanation: "A tradução direta de 'sofrer' é 'to suffer' e 'prejuízo' é 'loss'." },
+            { questionPt: "Como se diz 'Ele sofre de um infarto.'?", questionEn: "How do you say 'He suffers a heart attack.'?", answer: "He suffers a heart attack.", explanation: "'Ter' ou 'sofrer um infarto' são traduzidos como 'to suffer a heart attack' ou 'to have a heart attack'." },
+            { questionPt: "Como se diz 'Ele perde juizo.'?", questionEn: "How do you say 'He is losing his mind.'?", answer: "He is losing his mind.", explanation: "A expressão 'perder o juízo' significa 'enlouquecer', e é traduzida como 'to lose one's mind'." },
+            { questionPt: "Como se diz 'Ele é uma figura.'?", questionEn: "How do you say 'He is a character.'?", answer: "He is a character.", explanation: "Em inglês, 'a character' é usado para descrever uma pessoa peculiar ou excêntrica." },
+            { questionPt: "Como se diz 'Ele é um cara-de-pau'?", questionEn: "How do you say 'He is shameless.'?", answer: "He is shameless.", explanation: "A expressão 'cara-de-pau' é uma gíria para descrever uma pessoa sem-vergonha, traduzida como 'shameless'." },
+            { questionPt: "Como se diz 'Ele não tem vergonha a falar Frances'?", questionEn: "How do you say 'He is not ashamed to speak French.'?", answer: "He is not ashamed to speak French.", explanation: "A expressão 'não ter vergonha de' é traduzida como 'to not be ashamed to'." },
+            { questionPt: "Como se diz 'Ele tem pavio curto.'?", questionEn: "How do you say 'He has a short fuse.'?", answer: "He has a short fuse.", explanation: "A expressão 'ter pavio curto' (ser irritadiço) é traduzida literalmente como 'to have a short fuse'." },
+            { questionPt: "Como se diz 'Ele tem jogo de cintura.'?", questionEn: "How do you say 'He is very adaptable.'?", answer: "He is very adaptable.", explanation: "A expressão 'ter jogo de cintura' significa ser flexível e adaptável, traduzida como 'to be adaptable'." },
+            { questionPt: "Como se diz 'Ele é um puxa-saco.'?", questionEn: "How do you say 'He is a brown-noser.'?", answer: "He is a brown-noser.", explanation: "'Puxa-saco' é um termo pejorativo para um bajulador, traduzido como 'brown-noser' ou 'suck-up'." },
+            { questionPt: "Como se diz 'Ele é um chato.'?", questionEn: "How do you say 'He is annoying.'?", answer: "He is annoying.", explanation: "'Chato' no sentido de pessoa aborrecida é traduzido como 'annoying' ou 'a bore'." },
+            { questionPt: "Como se diz 'O sistema é muito chato.'?", questionEn: "How do you say 'The system is very annoying.'?", answer: "The system is very annoying.", explanation: "Quando 'chato' se refere a algo maçante ou irritante, é traduzido como 'annoying' ou 'a pain'." },
+            { questionPt: "Como se diz 'Ele e chato pra caramba'?", questionEn: "How do you say 'He is a real pain in the neck.'?", answer: "He is a real pain in the neck.", explanation: "'Pra caramba' é um intensificador, e 'chato pra caramba' é traduzido como 'a real pain in the neck'." }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let hintTimeout;
+
+        const quizContent = document.getElementById('quiz-content');
+        const questionCounter = document.getElementById('question-counter');
+
+        function renderQuestion() {
+            if (currentQuestionIndex >= questions.length) {
+                renderFinalScreen();
+                return;
+            }
+
+            const q = questions[currentQuestionIndex];
+            quizContent.innerHTML = `
+                <div class="question-card">
+                    <div class="w-full text-center mb-6">
+                        <p class="text-lg sm:text-xl font-medium question-text-pt">${q.questionPt}</p>
+                        <p class="text-lg sm:text-xl font-medium question-text-en mt-2">${q.questionEn}</p>
+                    </div>
+                    <div class="w-full mb-6">
+                        <input type="text" id="answer-input" placeholder="Digite sua resposta aqui...">
+                    </div>
+                    <div class="flex space-x-4">
+                        <button id="check-button" class="button bg-indigo-600 hover:bg-indigo-500 text-white">
+                            Verificar Resposta
+                        </button>
+                        <button id="hint-button" class="button bg-gray-600 hover:bg-gray-500 text-white">
+                            Dica
+                        </button>
+                    </div>
+                    <p id="feedback-text" class="text-lg mt-4" style="min-height: 2rem;"></p>
+                    <p id="explanation-text" class="explanation-text text-sm sm:text-base"></p>
+                    <button id="next-question-button" class="button bg-indigo-600 hover:bg-indigo-500 text-white mt-6 hidden">
+                        Próxima Questão
+                    </button>
+                </div>
+            `;
+            updateCounter();
+            attachEventListeners();
+        }
+
+        function renderFinalScreen() {
+            quizContent.innerHTML = `
+                <div class="text-center">
+                    <h2 class="text-3xl font-bold mb-4">Missão Concluída!</h2>
+                    <p class="text-xl">Sua pontuação final é ${score} de ${questions.length}.</p>
+                    <button onclick="restartQuiz()" class="button bg-indigo-600 hover:bg-indigo-500 text-white mt-6">
+                        Recomeçar
+                    </button>
+                </div>
+            `;
+            questionCounter.textContent = "";
+        }
+
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            renderQuestion();
+        }
+
+        function updateCounter() {
+            questionCounter.textContent = `Questão ${currentQuestionIndex + 1} de ${questions.length}`;
+        }
+
+        function attachEventListeners() {
+            const inputEl = document.getElementById('answer-input');
+            const checkButton = document.getElementById('check-button');
+            const hintButton = document.getElementById('hint-button');
+            const nextButton = document.getElementById('next-question-button');
+            const feedbackText = document.getElementById('feedback-text');
+            const explanationText = document.getElementById('explanation-text');
+            let incorrectAttempts = 0;
+
+            if (hintTimeout) {
+                clearTimeout(hintTimeout);
+            }
+
+            checkButton.addEventListener('click', () => {
+                const userAnswer = inputEl.value.trim().toLowerCase();
+                const correctAnswer = questions[currentQuestionIndex].answer.toLowerCase();
+
+                if (userAnswer === correctAnswer) {
+                    feedbackText.textContent = "Correto! ✅";
+                    feedbackText.style.color = '#10b981';
+                    explanationText.textContent = questions[currentQuestionIndex].explanation;
+                    explanationText.style.opacity = 1;
+                    score++;
+                    checkButton.style.display = 'none';
+                    hintButton.style.display = 'none';
+                    nextButton.classList.remove('hidden');
+                } else {
+                    feedbackText.textContent = "Incorreto. Tente novamente ou use a dica!";
+                    feedbackText.style.color = '#ef4444';
+                    inputEl.value = '';
+                    incorrectAttempts++;
+                    if (incorrectAttempts >= 1) {
+                         hintButton.disabled = false;
+                    }
+                }
+            });
+
+            hintButton.addEventListener('click', () => {
+                const correctAnswer = questions[currentQuestionIndex].answer;
+                let hintText = '';
+                let i = 0;
+
+                if (hintTimeout) {
+                    clearTimeout(hintTimeout);
+                }
+
+                hintButton.disabled = true;
+                checkButton.disabled = false;
+                inputEl.disabled = false;
+
+                feedbackText.textContent = `Dica: `;
+                feedbackText.style.color = '#fff';
+                explanationText.style.opacity = 0;
+
+                function revealNextLetter() {
+                    if (i < correctAnswer.length) {
+                        hintText += correctAnswer[i];
+                        feedbackText.textContent = `Dica: ${hintText}`;
+                        i++;
+                        hintTimeout = setTimeout(revealNextLetter, 150);
+                    }
+                }
+                
+                revealNextLetter();
+            });
+
+            nextButton.addEventListener('click', () => {
+                currentQuestionIndex++;
+                renderQuestion();
+            });
+        }
+        
+        window.onload = renderQuestion;
+    </script>
+</body>
+</html>
